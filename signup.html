@@ -120,11 +120,11 @@ body{
 <div class="signup-box">
     <h2>SIGN UP</h2>
 
-    <input type="text" placeholder="Full Name">
-    <input type="email" placeholder="Email">
-    <input type="text" placeholder="Username">
-    <input type="password" placeholder="Password">
-    <input type="password" placeholder="Confirm Password">
+    <input type="text" id="fullName" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
 
     <button type="button" onclick="createAccount()">
     Create Account
@@ -134,8 +134,27 @@ body{
 
 <script>
 function createAccount() {
-    document.getElementById("successMessage").innerHTML =
-        "✅ Account Created Successfully!";
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("successMessage");
+
+    if (!fullName || !email || !username || !password || !confirmPassword) {
+        message.style.color = "red";
+        message.textContent = "Please fill your details!";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        message.style.color = "red";
+        message.textContent = "Passwords do not match!";
+        return;
+    }
+
+    message.style.color = "lightgreen";
+    message.textContent = "✅ Account Created Successfully!";
 }
 </script>
 
