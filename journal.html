@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diary</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #111;
+    color: white;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background: #1a1a1a;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 2px solid orange;
+}
+
+.sidebar h2 {
+    color: orange;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.cartoon {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.content {
+    margin-left: 250px;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+.calendar {
+    background: #222;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.calendar-header h2 {
+    color: orange;
+    text-align: center;
+}
+
+.calendar-header button {
+    background: orange;
+    color: #111;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.calendar-header button:hover {
+    box-shadow: 0 0 10px orange;
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+}
+
+.day-name {
+    background: #333;
+    color: orange;
+    text-align: center;
+    padding: 20px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.date {
+    background: #111;
+    text-align: center;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    min-height: 42px;
+}
+
+.date:hover {
+    background: orange;
+    color: black;
+}
+
+.selected-date {
+    background: orange !important;
+    color: black !important;
+}
+
+.paper {
+    position: relative;
+    width: min(1123px, 100%);
+    min-height: 794px;
+    background: white;
+    color: #222;
+    margin: 20px auto;
+    padding: 20px 100px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.sticker-left,
+.sticker-right {
+    position: absolute;
+    top: 220px;
+    width: 105px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 4px;
+    z-index: 4;
+}
+
+.sticker-left {
+    left: 0;
+}
+
+.sticker-right {
+    right: 10;
+}
+
+.paper::before {
+    content: "";
+    position: absolute;
+    left: 78px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: #ff8a8a;
+}
+
+.paper::after {
+    content: "";
+    position: absolute;
+    right: 97px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: #ff8a8a;
+}
+
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+textarea {
+    display: block;
+    width: 100%;
+    height: 650px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    position: relative;
+    z-index: 2;
+    padding: 10px;
+    font-size: 18px;
+    line-height: 34px;
+    color: #222;
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0,
+            transparent 33px,
+            #cfcfcf 34px,
+            #cfcfcf 35px
+        );
+}
+
+.saveBtn {
+    display: block;
+    margin: 20px auto;
+    padding: 15px 30px;
+    background: rgb(242, 160, 7);
+    color: #111;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.saveBtn:hover {
+    box-shadow: 0 0 10px orange;
+}
+
+
+.page-number {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #555;
+    z-index: 5;
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 2px solid orange;
+    }
+
+    .content {
+        margin-left: 0;
+    }
+
+    .paper {
+        min-height: 650px;
+        padding: 20px 45px;
+    }
+
+    .sticker-left,
+    .sticker-right {
+        width: 70px;
+        height: 105px;
+        top: 220px;
+    }
+
+    .paper::before {
+        left: 38px;
+    }
+
+    .paper::after {
+        right: 38px;
+    }
+
+    .calendar-header button {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <h2>📔 My Diary</h2>
+
+
+
+</div>
+
+<div class="content">
+
+    <div class="calendar">
+
+        <div class="calendar-header">
+            <button onclick="previousMonth()">⬅ Previous</button>
+
+            <h2 id="monthYear"></h2>
+
+            <button onclick="nextMonth()">Next ➡</button>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+    </div>
+
+    <!-- PAGE 1 -->
+    <div class="paper">
+
+
+    <div class="header">
+        <span>Date: <span class="selectedDay"></span></span>
+        <span id="dayName1"></span>
+    </div>
+
+    <textarea id="page1" placeholder="Page 1 Notes..."></textarea>
+        <div class="page-number">Page 1</div>
+
+</div>
+
+   <!-- PAGE 2 -->
+<div class="paper">
+
+
+    <div class="header">
+        <span>Date: <span class="selectedDay"></span></span>
+        <span id="dayName2"></span>
+    </div>
+
+    <textarea id="page2" placeholder="Page 2 Notes..."></textarea>
+        <div class="page-number">Page 2</div>
+
+</div>
+
+    <!-- PAGE 3 -->
+<div class="paper">
+
+    <div class="header">
+        <span>Date: <span class="selectedDay"></span></span>
+        <span id="dayName3"></span>
+    </div>
+
+    <textarea id="page3" placeholder="Page 3 Notes..."></textarea>
+        <div class="page-number">Page 3</div>
+
+</div>
+    <button class="saveBtn" onclick="saveNotes()">
+        💾 Save Notes
+    </button>
+
+</div>
+
+<script>
+
+const calendarGrid = document.getElementById("calendarGrid");
+const monthYear = document.getElementById("monthYear");
+
+let currentDate = new Date();
+let selectedDateKey = "";
+
+const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+];
+
+const dayNames = [
+    "Sunday", "Monday", "Tuesday", "Wednesday",
+    "Thursday", "Friday", "Saturday"
+];
+
+function getDateKey(day) {
+    return `${day}/${currentDate.getMonth() + 1}/${currentDate.getFullYear()}`;
+}
+
+function renderCalendar() {
+    calendarGrid.innerHTML = "";
+
+    monthYear.innerText =
+        `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+    const daysShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    daysShort.forEach(day => {
+        const div = document.createElement("div");
+        div.className = "day-name";
+        div.innerText = day;
+        calendarGrid.appendChild(div);
+    });
+
+    const firstDay = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        1
+    ).getDay();
+
+    const daysInMonth = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth() + 1,
+        0
+    ).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+        calendarGrid.appendChild(document.createElement("div"));
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const date = document.createElement("div");
+        date.className = "date";
+        date.innerText = d;
+
+        const key = getDateKey(d);
+
+        if (key === selectedDateKey) {
+            date.classList.add("selected-date");
+        }
+
+        date.onclick = () => {
+            document
+                .querySelectorAll(".date")
+                .forEach(x => x.classList.remove("selected-date"));
+
+            date.classList.add("selected-date");
+            updateDate(d);
+        };
+
+        calendarGrid.appendChild(date);
+    }
+}
+
+function updateDate(day) {
+    selectedDateKey = getDateKey(day);
+
+    document.querySelectorAll(".selectedDay").forEach(el => {
+        el.innerText = selectedDateKey;
+    });
+
+    const dateObj = new Date(
+        currentDate.getFullYear(),
+        currentDate.getMonth(),
+        day
+    );
+
+    const dayText = dayNames[dateObj.getDay()];
+
+    document.getElementById("dayName1").innerText = "Day: " + dayText;
+    document.getElementById("dayName2").innerText = "Day: " + dayText;
+    document.getElementById("dayName3").innerText = "Day: " + dayText;
+
+    loadNotes();
+}
+
+function saveNotes() {
+    if (!selectedDateKey) {
+        alert("Please select a date first.");
+        return;
+    }
+
+    localStorage.setItem(
+        selectedDateKey + "_page1",
+        document.getElementById("page1").value
+    );
+
+    localStorage.setItem(
+        selectedDateKey + "_page2",
+        document.getElementById("page2").value
+    );
+
+    localStorage.setItem(
+        selectedDateKey + "_page3",
+        document.getElementById("page3").value
+    );
+
+    alert("✅ Notes Saved Successfully");
+}
+
+function loadNotes() {
+    document.getElementById("page1").value =
+        localStorage.getItem(selectedDateKey + "_page1") || "";
+
+    document.getElementById("page2").value =
+        localStorage.getItem(selectedDateKey + "_page2") || "";
+
+    document.getElementById("page3").value =
+        localStorage.getItem(selectedDateKey + "_page3") || "";
+}
+
+function previousMonth() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    selectedDateKey = "";
+    renderCalendar();
+
+    document.querySelectorAll(".selectedDay").forEach(el => {
+        el.innerText = "Select a date";
+    });
+
+    document.getElementById("dayName1").innerText = "";
+    document.getElementById("dayName2").innerText = "";
+    document.getElementById("dayName3").innerText = "";
+
+    document.getElementById("page1").value = "";
+    document.getElementById("page2").value = "";
+    document.getElementById("page3").value = "";
+}
+
+function nextMonth() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    selectedDateKey = "";
+    renderCalendar();
+
+    document.querySelectorAll(".selectedDay").forEach(el => {
+        el.innerText = "Select a date";
+    });
+
+    document.getElementById("dayName1").innerText = "";
+    document.getElementById("dayName2").innerText = "";
+    document.getElementById("dayName3").innerText = "";
+
+    document.getElementById("page1").value = "";
+    document.getElementById("page2").value = "";
+    document.getElementById("page3").value = "";
+}
+
+renderCalendar();
+
+const today = new Date();
+if (
+    today.getMonth() === currentDate.getMonth() &&
+    today.getFullYear() === currentDate.getFullYear()
+) {
+    updateDate(today.getDate());
+
+    document.querySelectorAll(".date").forEach(date => {
+        if (Number(date.innerText) === today.getDate()) {
+            date.classList.add("selected-date");
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>

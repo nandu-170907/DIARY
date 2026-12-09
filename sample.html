@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Anime Diary</title>
+
+  <style>
+    :root {
+      --orange: #ff8a00;
+      --orange-light: #ffad32;
+      --black: #080808;
+      --panel: #111;
+      --line: #393939;
+      --paper: #fafafa;
+      --text: #f5f5f5;
+      --red: #8e1b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #202020 0%, #080808 55%),
+        var(--black);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      padding: 10px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1500px, 100%);
+      min-height: calc(100vh - 20px);
+      margin: auto;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 20px;
+      background: #070707;
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      min-height: 100%;
+      border: 2px solid var(--orange);
+      border-radius: 15px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(#151515, #090909);
+    }
+
+    .brand {
+      height: 75px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 0 25px;
+      color: var(--orange);
+      border-bottom: 1px solid #71400e;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .brand-icon {
+      width: 27px;
+      height: 27px;
+      border: 3px solid var(--orange);
+      border-radius: 3px;
+      position: relative;
+    }
+
+    .brand-icon::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 3px;
+      background: var(--orange);
+      top: 5px;
+      left: 5px;
+      box-shadow: 0 7px var(--orange), 0 14px var(--orange);
+    }
+
+    .character {
+      height: 850px;
+      min-height: 300px;
+      background-image:
+        linear-gradient(to bottom, transparent 60%, #050505 100%),
+        url("images/naruto-sidebar.jpg");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .months-title {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 15px 20px;
+      border-top: 1px solid #6e3e08;
+      border-bottom: 1px solid #6e3e08;
+      color: var(--orange);
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .month-list {
+      list-style: none;
+    }
+
+    .month-list li {
+      padding: 14px 22px;
+      color: #eee;
+      border-bottom: 1px solid #633b0f;
+      transition: 0.2s;
+    }
+
+    .month-list li:hover,
+    .month-list li.active {
+      color: var(--orange);
+      background: rgba(255, 138, 0, 0.12);
+      padding-left: 30px;
+    }
+
+    .month-list li::before {
+      content: "▦";
+      color: var(--orange);
+      margin-right: 12px;
+      font-size: 20px;
+      vertical-align: -2px;
+    }
+
+    /* Main */
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .calendar-panel {
+      border: 1px solid #444;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0b0b0b;
+      box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.04);
+    }
+
+    .calendar-header {
+      height: 75px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      padding: 0 14px;
+    }
+
+    .calendar-header h1 {
+      text-align: center;
+      color: var(--orange);
+      font-size: 30px;
+      grid-column: 2;
+    }
+
+    .nav-button {
+      width: max-content;
+      padding: 10px 22px;
+      color: var(--orange);
+      background: #101010;
+      border: 1px solid #a85e0b;
+      border-radius: 7px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .nav-button:hover {
+      color: #111;
+      background: var(--orange);
+    }
+
+    .next {
+      justify-self: end;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--line);
+    }
+
+    .weekday,
+    .day {
+      min-height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .weekday {
+      color: var(--orange);
+      font-weight: bold;
+      background: #101010;
+    }
+
+    .day {
+      color: #eee;
+      background: #0d0d0d;
+    }
+
+    .day:nth-child(7n) {
+      border-right: none;
+    }
+
+    .day.empty {
+      color: transparent;
+    }
+
+    .day.selected span {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #111;
+      background: var(--orange);
+      box-shadow: 0 0 10px rgba(255, 138, 0, 0.7);
+    }
+
+    /* Diary pages */
+    .diary-page {
+      min-height: 425px;
+      display: grid;
+      grid-template-columns: 145px 1fr 170px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--paper);
+      color: #111;
+      border: 1px solid #aaa;
+    }
+
+    .page-character {
+      background-repeat: no-repeat;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .naruto {
+      background-image: url("images/naruto-page.jpg");
+    }
+
+    .goku {
+      background-image: url("images/goku-page.jpg");
+    }
+
+    .page-content {
+      min-width: 0;
+      position: relative;
+      padding: 31px 20px 40px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0,
+          transparent 27px,
+          #c8c8c8 28px,
+          transparent 29px
+        ),
+        var(--paper);
+    }
+
+    .page-content::before,
+    .page-content::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ed9e9e;
+    }
+
+    .page-content::before {
+      left: 15px;
+    }
+
+    .page-content::after {
+      left: 20px;
+    }
+
+    .page-info {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding-left: 28px;
+      font-weight: bold;
+      color: var(--red);
+      font-size: 15px;
+    }
+
+    .page-info .day-name {
+      color: #101010;
+    }
+
+    .notes {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 315px;
+      resize: none;
+      margin-top: 4px;
+      padding: 5px 8px 5px 28px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #222;
+      font: 15px/28px Arial, sans-serif;
+    }
+
+    .page-number {
+      position: absolute;
+      z-index: 3;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font: italic bold 15px Georgia, serif;
+    }
+
+    .save-button {
+      align-self: center;
+      margin: 15px 0 5px;
+      padding: 13px 45px;
+      border: none;
+      border-radius: 10px;
+      color: #151515;
+      background: linear-gradient(#ffa21d, #ff8500);
+      font-size: 17px;
+      font-weight: bold;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      transition: 0.2s;
+    }
+
+    .save-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 13px rgba(255, 138, 0, 0.45);
+    }
+
+    .status {
+      align-self: center;
+      min-height: 20px;
+      color: var(--orange);
+      font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1000px) {
+      .app {
+        grid-template-columns: 210px 1fr;
+      }
+
+      .brand {
+        padding: 0 15px;
+        font-size: 20px;
+      }
+
+      .diary-page {
+        grid-template-columns: 110px 1fr 125px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0;
+      }
+
+      .app {
+        display: block;
+        padding: 8px;
+        border-radius: 0;
+      }
+
+      .sidebar {
+        min-height: auto;
+        margin-bottom: 12px;
+      }
+
+      .character {
+        display: none;
+      }
+
+      .months-title {
+        padding: 11px 15px;
+      }
+
+      .month-list {
+        display: flex;
+        overflow-x: auto;
+      }
+
+      .month-list li {
+        min-width: 145px;
+        padding: 12px;
+        white-space: nowrap;
+      }
+
+      .calendar-header {
+        height: 65px;
+      }
+
+      .calendar-header h1 {
+        font-size: 21px;
+      }
+
+      .nav-button {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .weekday,
+      .day {
+        min-height: 35px;
+        font-size: 12px;
+      }
+
+      .diary-page {
+        grid-template-columns: 75px 1fr 80px;
+        min-height: 380px;
+      }
+
+      .page-content {
+        padding: 22px 8px 35px;
+      }
+
+      .page-info {
+        padding-left: 18px;
+        font-size: 11px;
+      }
+
+      .notes {
+        min-height: 285px;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 28px;
+      }
+
+      .page-content::before {
+        left: 8px;
+      }
+
+      .page-content::after {
+        left: 12px;
+      }
+
+      .page-number {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .diary-page {
+        grid-template-columns: 50px 1fr 60px;
+      }
+
+      .calendar-header {
+        grid-template-columns: auto 1fr auto;
+        gap: 5px;
+      }
+
+      .calendar-header h1 {
+        grid-column: auto;
+      }
+
+      .nav-button {
+        padding: 7px 6px;
+        font-size: 10px;
+      }
+
+      .page-info {
+        flex-direction: column;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon"></span>
+        <span>MY DIARY</span>
+      </div>
+
+      <div class="character"></div>
+
+      <div class="months-title">
+        <span>▦</span>
+        <span>PREVIOUS MONTHS</span>
+      </div>
+
+      <ul class="month-list">
+        <li data-month="0">January 2027</li>
+        <li data-month="1">February 2027</li>
+        <li data-month="2">March 2027</li>
+        <li data-month="3">April 2027</li>
+        <li data-month="4" class="active">May 2027</li>
+        <li data-month="5">June 2027</li>
+        <li data-month="6">July 2027</li>
+      </ul>
+    </aside>
+
+    <main class="main">
+
+      <section class="calendar-panel">
+        <div class="calendar-header">
+          <button class="nav-button previous" id="previousMonth">
+            ← Previous
+          </button>
+
+          <h1 id="monthTitle">May 2027</h1>
+
+          <button class="nav-button next" id="nextMonth">
+            Next →
+          </button>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+
+      <section class="diary-page">
+        <div class="page-character naruto"></div>
+
+        <div class="page-content">
+          <div class="page-info">
+            <span>Date: <span class="date-value">19/05/2027</span></span>
+            <span class="day-name">Day: Wednesday</span>
+          </div>
+
+          <textarea class="notes" placeholder="Write your diary notes here..."></textarea>
+          <div class="page-number">~ Page 1 ~</div>
+        </div>
+
+        <div class="page-character goku"></div>
+      </section>
+
+      <section class="diary-page">
+        <div class="page-character naruto"></div>
+
+        <div class="page-content">
+          <div class="page-info">
+            <span>Date: <span class="date-value">19/05/2027</span></span>
+            <span class="day-name">Day: Wednesday</span>
+          </div>
+
+          <textarea class="notes" placeholder="Continue writing..."></textarea>
+          <div class="page-number">~ Page 2 ~</div>
+        </div>
+
+        <div class="page-character goku"></div>
+      </section>
+
+      <section class="diary-page">
+        <div class="page-character naruto"></div>
+
+        <div class="page-content">
+          <div class="page-info">
+            <span>Date: <span class="date-value">19/05/2027</span></span>
+            <span class="day-name">Day: Wednesday</span>
+          </div>
+
+          <textarea class="notes" placeholder="Continue writing..."></textarea>
+          <div class="page-number">~ Page 3 ~</div>
+        </div>
+
+        <div class="page-character goku"></div>
+      </section>
+
+      <button class="save-button" id="saveNotes">
+        ▣ &nbsp; Save Notes
+      </button>
+
+      <div class="status" id="statusMessage"></div>
+    </main>
+  </div>
+
+  <script>
+    const monthTitle = document.getElementById("monthTitle");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const previousMonth = document.getElementById("previousMonth");
+    const nextMonth = document.getElementById("nextMonth");
+    const saveButton = document.getElementById("saveNotes");
+    const statusMessage = document.getElementById("statusMessage");
+    const monthItems = document.querySelectorAll(".month-list li");
+    const textareas = document.querySelectorAll(".notes");
+
+    let currentDate = new Date(2027, 4, 19);
+
+    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function formatDate(date) {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = date.getFullYear();
+
+      return `${day}/${month}/${year}`;
+    }
+
+    function renderCalendar() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      monthTitle.textContent = `${monthNames[month]} ${year}`;
+      calendarGrid.innerHTML = "";
+
+      weekdays.forEach(day => {
+        const weekdayElement = document.createElement("div");
+        weekdayElement.className = "weekday";
+        weekdayElement.textContent = day;
+        calendarGrid.appendChild(weekdayElement);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const emptyDay = document.createElement("div");
+        emptyDay.className = "day empty";
+        emptyDay.textContent = "-";
+        calendarGrid.appendChild(emptyDay);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dayElement = document.createElement("div");
+        dayElement.className = "day";
+
+        const daySpan = document.createElement("span");
+        daySpan.textContent = day;
+
+        if (
+          day === currentDate.getDate() &&
+          month === currentDate.getMonth() &&
+          year === currentDate.getFullYear()
+        ) {
+          dayElement.classList.add("selected");
+        }
+
+        dayElement.appendChild(daySpan);
+        calendarGrid.appendChild(dayElement);
+      }
+
+      updateDiaryDate();
+      updateActiveMonth();
+    }
+
+    function updateDiaryDate() {
+      const dateText = formatDate(currentDate);
+      const dayText = currentDate.toLocaleDateString("en-US", {
+        weekday: "long"
+      });
+
+      document.querySelectorAll(".date-value").forEach(element => {
+        element.textContent = dateText;
+      });
+
+      document.querySelectorAll(".day-name").forEach(element => {
+        element.textContent = `Day: ${dayText}`;
+      });
+    }
+
+    function updateActiveMonth() {
+      monthItems.forEach(item => {
+        item.classList.toggle(
+          "active",
+          Number(item.dataset.month) === currentDate.getMonth()
+        );
+      });
+    }
+
+    previousMonth.addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    nextMonth.addEventListener("click", () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    monthItems.forEach(item => {
+      item.addEventListener("click", () => {
+        currentDate = new Date(
+          2027,
+          Number(item.dataset.month),
+          19
+        );
+
+        renderCalendar();
+      });
+    });
+
+    saveButton.addEventListener("click", () => {
+      const notes = Array.from(textareas).map(textarea => textarea.value);
+
+      localStorage.setItem(
+        `diary-${formatDate(currentDate)}`,
+        JSON.stringify(notes)
+      );
+
+      statusMessage.textContent = "Notes saved successfully!";
+      setTimeout(() => {
+        statusMessage.textContent = "";
+      }, 2500);
+    });
+
+    function loadSavedNotes() {
+      const savedNotes = localStorage.getItem(
+        `diary-${formatDate(currentDate)}`
+      );
+
+      if (!savedNotes) {
+        textareas.forEach(textarea => textarea.value = "");
+        return;
+      }
+
+      const notes = JSON.parse(savedNotes);
+
+      textareas.forEach((textarea, index) => {
+        textarea.value = notes[index] || "";
+      });
+    }
+
+    renderCalendar();
+    loadSavedNotes();
+  </script>
+</body>
+</html>
